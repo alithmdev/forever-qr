@@ -1,0 +1,44 @@
+{
+  "name": "forever-qr",
+  "version": "0.1.0",
+  "description": "A free QR code maker with nobody in the middle, so the code never expires. Links, Wi-Fi, contacts and text. Nothing is uploaded.",
+  "license": "MIT",
+  "author": "Ali Ibrahim (https://alithm.dev)",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "forever-qr": "bin/forever-qr.mjs"
+  },
+  "exports": "./src/core.mjs",
+  "files": [
+    "src",
+    "index.html",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "bin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "keywords": [
+    "qr-code",
+    "qrcode-generator",
+    "qr",
+    "wifi-qr",
+    "vcard",
+    "svg",
+    "offline",
+    "privacy",
+    "no-dependencies"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alithmdev/forever-qr.git"
+  },
+  "homepage": "https://alithm.dev/forever-qr"
+}
