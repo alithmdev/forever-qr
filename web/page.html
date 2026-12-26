@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forever QR: a free QR code that never expires | Alithm</title>
+<meta name="description" content="Make a QR code for a link, Wi-Fi, a contact or any text. It holds your link itself, so no company can switch it off. Free, no account.">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:title" content="Forever QR: a free QR code that never expires">
+<meta property="og:description" content="Make a QR code for a link, Wi-Fi, a contact or any text. It holds your link itself, so no company can switch it off. Free, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alithm.dev/forever-qr">
+<link rel="canonical" href="https://alithm.dev/forever-qr">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Cpath d='M18 46 32 16l14 30M24 36h16' stroke='%23e8e8ea' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>/*styles*/</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="https://alithm.dev/" aria-label="Alithm home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16161a"/><path d="M18 46 32 16l14 30M24 36h16" stroke="#e8e8ea" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Alithm</a>
+<a href="https://github.com/alithmdev/forever-qr" rel="noopener">Code on GitHub</a>
+</div></header>
+<main><div class="wrap">
+<h1>A QR code that never expires.</h1>
+<p class="lead">It holds your link itself. There’s no company in the middle that can switch it off or ask for money later.</p>
+<form id="form" class="box" novalidate>
+<fieldset class="pick"><legend>What should it open?</legend>
+<label><input type="radio" name="kind" value="link" checked>Link</label><label><input type="radio" name="kind" value="wifi">Wi-Fi</label><label><input type="radio" name="kind" value="contact">Contact</label><label><input type="radio" name="kind" value="text">Text</label>
+</fieldset>
+<div id="for-link"><label for="link">Your link</label><input id="link" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="example.com/menu"></div>
+<div id="for-wifi" hidden>
+<div class="two"><div><label for="wifi-name">Name of the Wi-Fi</label><input id="wifi-name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+<div><label for="wifi-pass">Password</label><input id="wifi-pass" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Empty if it has none"></div></div>
+<label class="tick"><input id="wifi-hidden" type="checkbox">The name is hidden</label>
+</div>
+<div id="for-contact" hidden><div class="two">
+<div><label for="c-first">First name</label><input id="c-first" autocomplete="off"></div><div><label for="c-last">Last name</label><input id="c-last" autocomplete="off"></div>
+<div><label for="c-phone">Phone</label><input id="c-phone" type="tel" autocomplete="off"></div><div><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="off"></div>
+<div><label for="c-company">Company</label><input id="c-company" autocomplete="off"></div><div><label for="c-site">Website</label><input id="c-site" type="url" autocapitalize="none" autocomplete="off"></div>
+</div></div>
+<div id="for-text" hidden><label for="words">Your text</label><textarea class="words" id="words"></textarea></div>
+<div class="two gap"><div><label for="label">Words under it (optional)</label><input id="label" maxlength="40" placeholder="Scan for the menu"></div>
+<div><label for="color">Color</label><input id="color" type="color" value="#000000"></div></div>
+<div class="row"><button class="main" type="submit">Make the code</button></div>
+</form>
+<div id="result" class="made" hidden>
+<canvas id="code" role="img" aria-label="Your QR code"></canvas>
+<div class="row"><button class="main" id="png" type="button">Save picture</button><button id="svg" type="button">Save for print (SVG)</button><button id="copy" type="button">Copy</button></div>
+</div>
+<div id="say" aria-live="polite"></div>
+<p class="quiet">It runs in this page. Nothing you type is uploaded, and nobody counts the scans.</p>
+<h2>Will the QR code you already have stop working?</h2>
+<div class="box"><label for="old">Scan it with your phone and type the address it shows</label><input id="old" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="row"><button id="old-go" type="button">Check it</button></div><div id="old-out" aria-live="polite"></div></div>
+<h2>Why some codes stop</h2>
+<p>Some QR makers don’t put your link in the code. They put in a short address of their own that passes people on. When a trial or a plan ends, they can turn that address off, and the printed code is dead. This page never does that.</p>
+<h2>Good to know</h2>
+<ul>
+<li>The code can’t be changed later. If your page moves, a printed code still points to the old address. Use an address you control.</li>
+<li>It works as long as your own website does.</li>
+<li>There’s no scan counter, because that needs somebody in the middle.</li>
+</ul>
+</div></main>
+<footer><div class="wrap"><span>Free and open source, MIT.</span><a href="https://alithm.dev/#products">More tools</a><a href="https://github.com/alithmdev/forever-qr/issues" rel="noopener">Report a mistake</a></div></footer>
+<script type="module">/*code*/</script>
+</body>
+</html>
