@@ -4,7 +4,7 @@
 
 A QR code with nobody in the middle, so nobody can switch it off. For a link, your Wi-Fi, a contact or any text.
 
-<img src="docs/phone.png" width="300" alt="Forever QR on a phone: a code for example.com/menu with the words Scan for the menu under it">
+<img src="docs/phone.png" width="300" alt="Forever QR on a phone: a Wi-Fi code for guests with the words Join our Wi-Fi under it">
 
 ## Why
 
