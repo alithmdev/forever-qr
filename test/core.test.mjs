@@ -59,3 +59,27 @@ test('the print picture has the same squares, an empty edge, and safe words', ()
 })
 test('the PNG starts like a PNG and has the right width', () => { const c = makeCode('hello'), p = toPng(c, { dot: 10 }); assert.equal(p.toString('latin1', 1, 4), 'PNG'); assert.equal(p.readUInt32BE(16), (c.size + 8) * 10) })
 test('a code with more in it is printed bigger', () => { assert.equal(printWidth(25), 2.5); assert.ok(printWidth(177) > 10) })
+test('an email address is not a link', () => {
+  assert.throws(() => HOLDS.link({ link: 'ana@example.com' }), /email address/)
+  assert.equal(HOLDS.link({ link: 'example.com/@ana' }), 'https://example.com/@ana')
+  assert.equal(HOLDS.link({ link: 'mastodon.example.com/@ana@example.org' }), 'https://mastodon.example.com/@ana@example.org')
+})
+test('the website of a contact opens with a tap', () => {
+  assert.match(HOLDS.contact({ first: 'Ana', site: 'example.com' }), /URL:https:\/\/example\.com\r/)
+  assert.match(HOLDS.contact({ first: 'Ana', site: 'http://example.com/a,b' }), /URL:http:\/\/example\.com\/a\\,b\r/)
+  assert.throws(() => HOLDS.contact({ first: 'Ana', site: 'my site' }), /spaces/)
+})
+test('Wi-Fi names and passwords that no router can have', () => {
+  assert.throws(() => HOLDS.wifi({ name: 'n'.repeat(33), password: '12345678' }), /32/)
+  assert.throws(() => HOLDS.wifi({ name: 'Home', password: 'p'.repeat(65) }), /63/)
+  assert.ok(HOLDS.wifi({ name: 'n'.repeat(32), password: 'p'.repeat(63) }))
+  assert.ok(HOLDS.wifi({ name: 'Home', password: 'a1'.repeat(32) }))
+})
+test('more companies in the middle, and Google Maps is not one', () => {
+  for (const link of ['https://rb.gy/abc', 'tiny.cc/abc', 'https://buff.ly/3x', 'https://dub.sh/x', 'https://l.ead.me/x', 'https://scnv.io/x']) assert.ok(middleman(link), link)
+  for (const link of ['https://maps.app.goo.gl/AbC', 'https://photos.app.goo.gl/x', 'https://youtu.be/x', 'https://example.com']) assert.equal(middleman(link), '', link)
+})
+test('a label with an emoji at the cut stays whole', () => {
+  const svg = toSvg(makeCode('x'), { label: 'a'.repeat(39) + '🍕🍕' })
+  assert.ok(svg.isWellFormed()); assert.ok(svg.includes('🍕'))
+})

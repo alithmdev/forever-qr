@@ -173,6 +173,7 @@ export const HOLDS = {
     if (!s) throw new Error('Type the link first')
     if (/\s/.test(s)) throw new Error('A link can’t have spaces in it')
     if (!/^[a-z][a-z\d+.-]*:/i.test(s) || /^[\w.-]+\.[a-z]{2,}:\d/i.test(s)) s = 'https://' + s
+    if (/^[^\s/@]+@[\w.-]+$/.test(link.trim())) throw new Error('That is an email address. Choose Contact or Text for it')
     let u; try { u = new URL(s) } catch { throw new Error('That is not a web address. Try one like example.com') }
     if (!/^https?:$/.test(u.protocol)) throw new Error('The link has to start with https://')
     if (!u.hostname.includes('.')) throw new Error('That is not a public web address. Try one like example.com')
@@ -180,10 +181,13 @@ export const HOLDS = {
   },
   wifi({ name = '', password = '', hidden = false }) {
     if (!name) throw new Error('Type the name of the Wi-Fi first')
+    if (new TextEncoder().encode(name).length > 32) throw new Error('That name is too long. Wi-Fi names have at most 32 letters')
+    if (password.length > 63 && !/^[\da-f]{64}$/i.test(password)) throw new Error('That password is too long. Wi-Fi passwords have at most 63 characters')
     if (password && password.length < 8) throw new Error('Wi-Fi passwords have at least 8 characters. Check it again')
     return `WIFI:T:${password ? 'WPA' : 'nopass'};S:${escapeWifi(name)};${password ? `P:${escapeWifi(password)};` : ''}${hidden ? 'H:true;' : ''};`
   },
   contact({ first = '', last = '', phone = '', email = '', company = '', site = '' }) {
+    if (site.trim()) site = HOLDS.link({ link: site })
     const f = Object.fromEntries(Object.entries({ first, last, phone, email, company, site }).map(([k, v]) => [k, escapeCard(v.trim())]))
     if (!f.first && !f.last && !f.company) throw new Error('Type a name first')
     if (!f.phone && !f.email && !f.site) throw new Error('Add a phone number, an email or a website')
@@ -196,11 +200,13 @@ export const HOLDS = {
 }
 
 // Addresses that only pass you on to another one. A code that holds one of these stops working when the company behind it stops.
-const MIDDLE = /^(?:qrco\.de|qr\.io|qr1\.be|me-qr\.com|qr-code-generator\.com|bit\.ly|tinyurl\.com|t\.ly|is\.gd|rebrand\.ly|ow\.ly|cutt\.ly|shorturl\.at|t\.co|goo\.gl)$/i
+const MIDDLE = /^(?:qrco\.de|qr\.io|qr1\.be|me-qr\.com|qr-code-generator\.com|bit\.ly|tinyurl\.com|t\.ly|is\.gd|rebrand\.ly|ow\.ly|cutt\.ly|shorturl\.at|t\.co|goo\.gl|rb\.gy|tiny\.cc|buff\.ly|dub\.sh|v\.gd|l\.ead\.me|scnv\.io)$/i
+// Google's own short links for its maps and photos lead to Google anyway.
+const GOOGLE = /^(?:maps|photos)\.app\.goo\.gl$/i
 
 /** Says if a link goes through a company that could switch it off. Returns that address, or an empty string. */
 export function middleman(link) {
-  try { const h = new URL(/^[a-z][a-z\d+.-]*:/i.test(link.trim()) ? link.trim() : 'https://' + link.trim()).hostname.replace(/^www\./, ''); return MIDDLE.test(h) || MIDDLE.test(h.split('.').slice(-2).join('.')) ? h : '' } catch { return '' }
+  try { const h = new URL(/^[a-z][a-z\d+.-]*:/i.test(link.trim()) ? link.trim() : 'https://' + link.trim()).hostname.replace(/^www\./, ''); return !GOOGLE.test(h) && (MIDDLE.test(h) || MIDDLE.test(h.split('.').slice(-2).join('.'))) ? h : '' } catch { return '' }
 }
 
 const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
@@ -212,7 +218,7 @@ const clean = s => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').re
 /** A picture for printing, sharp at every size. Four empty squares around it, because cameras need them. */
 export function toSvg({ grid, size }, { color = '#000000', label = '' } = {}) {
   if (!darkEnough(color)) throw new Error('That color is too light. Phones could fail to read it')
-  const edge = 4, wide = size + edge * 2, words = label.trim().slice(0, 40), tall = wide + (words ? 5 : 0)
+  const edge = 4, wide = size + edge * 2, words = [...label.trim()].slice(0, 40).join(''), tall = wide + (words ? 5 : 0)
   let path = ''
   grid.forEach((row, r) => { for (let c = 0; c < size; c++) if (row[c]) { let run = 1; while (row[c + run]) run++; path += `M${c + edge} ${r + edge}h${run}v1h-${run}z`; c += run } })
   const text = words ? `<text x="${wide / 2}" y="${wide + 1.6}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${Math.min(3.6, wide * 1.55 / words.length).toFixed(2)}" fill="${color}">${clean(words)}</text>` : ''
