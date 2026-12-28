@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+On a phone or tablet held sideways, or a page at 200 percent, the drawing stands
+beside the words. Before, it lay behind them and made them hard to read.
+
 ## 0.2.1, December 28, 2026
 
 A mistyped web address is caught before you print it: a comma instead of a dot, a bracket, two dots, or a missing ending such as .com. A number such as 12.50 no longer turns into another address. A contact with an email address that can't be right is caught too.
