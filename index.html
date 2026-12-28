@@ -263,7 +263,16 @@ function makeCode(text, { least = 'M' } = {}) {
 }
 
 const escapeWifi = s => s.replace(/([\\;,:"])/g, '\\$1')
-const escapeCard = s => s.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([;,])/g, '\\$1')
+const escapeCard = s => s.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([;,])/g, '\\$1')
+
+/** Stops an address no phone can open. The browser's own check lets "www.example,com" through and turns "12.50" into 12.0.0.50. */
+function realHost(host, typed) {
+  if (/^[\d.]+$/.test(host)) { if (!typed.includes(host)) throw new Error('That is a number, not a web address. Try one like example.com'); return }
+  const parts = host.split('.'), end = parts.at(-1)
+  if (!parts.every(p => /^[a-z\d_-]+$/.test(p)) || !/^(?:[a-z]{2,}|xn--[a-z\d-]+)$/.test(end)) throw new Error('There is a typing mistake in that address. Look for a comma, a bracket or a dot too many')
+  // www.com and www.de are real, www.mysite is an address without its ending.
+  if (parts.length === 2 && parts[0] === 'www' && !/^(?:com|net|org|[a-z]{2})$/.test(end)) throw new Error('The ending of that address is missing, such as .com')
+}
 
 /** What goes into the code for each kind. Throws with a sentence a person can act on. */
 const HOLDS = {
@@ -276,6 +285,8 @@ const HOLDS = {
     let u; try { u = new URL(s) } catch { throw new Error('That is not a web address. Try one like example.com') }
     if (!/^https?:$/.test(u.protocol)) throw new Error('The link has to start with https://')
     if (!u.hostname.includes('.')) throw new Error('That is not a public web address. Try one like example.com')
+    if (u.hostname.endsWith('.')) u.hostname = u.hostname.slice(0, -1)
+    realHost(u.hostname, s)
     return u.pathname === '/' && !u.search && !u.hash ? u.origin : u.href
   },
   wifi({ name = '', password = '', hidden = false }) {
@@ -290,6 +301,7 @@ const HOLDS = {
     const f = Object.fromEntries(Object.entries({ first, last, phone, email, company, site }).map(([k, v]) => [k, escapeCard(v.trim())]))
     if (!f.first && !f.last && !f.company) throw new Error('Type a name first')
     if (!f.phone && !f.email && !f.site) throw new Error('Add a phone number, an email or a website')
+    if (email.trim() && !/^[^\s@:<>",]+@[^\s@:<>",.]+(?:\.[^\s@:<>",.]+)*\.[^\s@:<>",.]{2,}$/.test(email.trim())) throw new Error('That email address can’t be right. Check it again')
     return ['BEGIN:VCARD', 'VERSION:3.0', `N:${f.last};${f.first};;;`, `FN:${[f.first, f.last].filter(Boolean).join(' ') || f.company}`, f.company && `ORG:${f.company}`, f.phone && `TEL;TYPE=CELL:${f.phone}`, f.email && `EMAIL:${f.email}`, f.site && `URL:${f.site}`, 'END:VCARD'].filter(Boolean).join('\r\n')
   },
   text({ text = '' }) {

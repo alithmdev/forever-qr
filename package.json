@@ -1,6 +1,6 @@
 {
   "name": "forever-qr",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A free QR code maker with nobody in the middle, so the code never expires. Links, Wi-Fi, contacts and text. Nothing is uploaded.",
   "license": "MIT",
   "author": "Ali Ibrahim (https://alithm.dev)",

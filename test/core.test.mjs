@@ -83,3 +83,23 @@ test('a label with an emoji at the cut stays whole', () => {
   const svg = toSvg(makeCode('x'), { label: 'a'.repeat(39) + '🍕🍕' })
   assert.ok(svg.isWellFormed()); assert.ok(svg.includes('🍕'))
 })
+test('a mistyped address is caught before it is printed', () => {
+  for (const link of ['www.example,com', 'example.com,', '(example.com)', 'example.com;menu', 'example..com', 'www.mysite', 'https://www.mysite/menu', 'example.c']) assert.throws(() => HOLDS.link({ link }), /typing mistake|ending/, link)
+  assert.throws(() => HOLDS.link({ link: 'www.mysite' }), /ending/)
+})
+test('a number never turns into another address', () => {
+  for (const link of ['12.50', '1.5', 'https://3.14/x']) assert.throws(() => HOLDS.link({ link }), /number/, link)
+  assert.equal(HOLDS.link({ link: '192.168.1.5/menu' }), 'https://192.168.1.5/menu')
+})
+test('unusual addresses that are right still pass', () => {
+  for (const [typed, want] of [['münchen.de', 'https://xn--mnchen-3ya.de'], ['مثال.إختبار', 'https://xn--mgbh0fb.xn--kgbechtv'], ['my_shop.example.com', 'https://my_shop.example.com'], ['a--b-.example.co.uk/x', 'https://a--b-.example.co.uk/x'], ['www.example.museum', 'https://www.example.museum'],
+    ['www.com', 'https://www.com'], ['www.de/x', 'https://www.de/x'], ['EXAMPLE.COM/Menu', 'https://example.com/Menu'], ['example.com/a,b;c', 'https://example.com/a,b;c'], ['example.com.', 'https://example.com'], ['https://example.com.:8080/x', 'https://example.com:8080/x']]) assert.equal(HOLDS.link({ link: typed }), want, typed)
+})
+test('the email and website of a contact have to be possible', () => {
+  for (const email of ['ana@', 'ana', 'ana example.com', 'ana@example', 'ana@example,com', 'ana@example..com', 'ana@@example.com', 'mailto:ana@example.com', 'Ana <ana@example.com>']) assert.throws(() => HOLDS.contact({ first: 'Ana', email }), /email/, email)
+  for (const email of ['ana@example.com', ' ana@example.com ', 'ana.o\'neil+shop@mail.example.co.uk', 'ana@münchen.de']) assert.ok(HOLDS.contact({ first: 'Ana', email }).includes(`\r\nEMAIL:${email.trim()}\r\n`), email)
+  assert.throws(() => HOLDS.contact({ first: 'Ana', site: 'www.example,com' }), /typing mistake/)
+})
+test('an old kind of line break cannot start a new line in a contact', () => {
+  assert.match(HOLDS.contact({ first: 'Sam\rTEL:1', phone: '+1 555 0100' }), /FN:Sam\\nTEL:1\r\n/)
+})

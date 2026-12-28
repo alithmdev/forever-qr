@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1, December 28, 2026
+
+A mistyped web address is caught before you print it: a comma instead of a dot, a bracket, two dots, or a missing ending such as .com. A number such as 12.50 no longer turns into another address. A contact with an email address that can't be right is caught too.
+
+ZBar, the reader made by other people, now also reads hidden Wi-Fi, company contacts, plain text and addresses with special letters on every change.
+
 ## 0.2.0, December 28, 2026
 
 An email address typed as a link is caught. The website of a contact opens with a tap. Wi-Fi names and passwords that are too long are caught. Seven more companies in the middle are known, and Google Maps links no longer get a warning.
