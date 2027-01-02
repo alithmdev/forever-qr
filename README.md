@@ -33,7 +33,7 @@ npx github:alithmdev/forever-qr --wifi "Guests" --password "long enough" --out w
 
 ## How do I know the codes are right?
 
-Every change is read back in all 40 sizes and all 4 strengths by a small reader in the tests, and GitHub has [ZBar](https://github.com/mchehab/zbar), a reader made by other people, read a set of pictures too. Before the first version, OpenCV read back all 167 codes I gave it: every size at every strength, plus Wi-Fi, a contact, Arabic, Japanese and an emoji.
+Every change is read back in all 40 sizes and all 4 strengths by a small reader in the tests, and GitHub has [ZBar](https://github.com/mchehab/zbar), a reader made by other people, read a set of pictures too, with 25 words in other languages and emoji, each as a text, a Wi-Fi name and a contact. Before the first version, OpenCV read back all 167 codes I gave it: every size at every strength, plus Wi-Fi, a contact, Arabic, Japanese and an emoji.
 
 ## Good to know
 

@@ -21,8 +21,11 @@ export function read(g) {
   let k = 0
   for (let i = 0; i <= short; i++) for (let b = 0; b < blocks; b++) if (i < short || b >= firstLong) parts[b].push(all[k++])
   const s = parts.flat().map(b => b.toString(2).padStart(8, '0')).join('')
-  if (s.slice(0, 4) !== '0100') throw new Error('not bytes: ' + s.slice(0, 4))
-  const w = v < 10 ? 8 : 16, len = parseInt(s.slice(4, 4 + w), 2), bytes = new Uint8Array(len)
-  for (let i = 0; i < len; i++) bytes[i] = parseInt(s.slice(4 + w + i * 8, 12 + w + i * 8), 2)
+  // Letters outside plain English need the mark that says "this is UTF-8". Without it a reader has to guess the alphabet.
+  const marked = s.startsWith('011100011010'), from = marked ? 12 : 0
+  if (s.slice(from, from + 4) !== '0100') throw new Error('not bytes: ' + s.slice(from, from + 4))
+  const w = v < 10 ? 8 : 16, start = from + 4 + w, len = parseInt(s.slice(from + 4, start), 2), bytes = new Uint8Array(len)
+  for (let i = 0; i < len; i++) bytes[i] = parseInt(s.slice(start + i * 8, start + 8 + i * 8), 2)
+  if (!marked && bytes.some(b => b > 127)) throw new Error('special letters without the UTF-8 mark')
   return new TextDecoder().decode(bytes)
 }

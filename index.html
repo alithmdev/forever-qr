@@ -195,16 +195,19 @@ function trouble(grid) {
 function makeCode(text, { least = 'M' } = {}) {
   const bytes = new TextEncoder().encode(String(text ?? ''))
   if (!bytes.length) throw new Error('There is nothing to put in the code yet')
-  const bitsFor = v => 4 + (v < 10 ? 8 : 16) + bytes.length * 8
+  // Letters outside plain English get the mark that says "this is UTF-8". Without it some readers guess, and show other letters.
+  const mark = bytes.some(b => b > 127) ? 12 : 0
+  const bitsFor = v => mark + 4 + (v < 10 ? 8 : 16) + bytes.length * 8
   let v = 1, level = least
   while (v <= 40 && bitsFor(v) > dataBytes(v, level) * 8) v++
   if (v > 40) throw new Error('That is too much for one QR code. Put it on a web page and use the link')
   for (const more of ['M', 'Q', 'H']) if ('LMQH'.indexOf(more) > 'LMQH'.indexOf(level) && bitsFor(v) <= dataBytes(v, more) * 8) level = more
 
-  // 1. The data: "bytes" sign, length, the bytes, then filler.
+  // 1. The data: the UTF-8 mark if needed, "bytes" sign, length, the bytes, then filler.
   const room = dataBytes(v, level), data = new Uint8Array(room)
   let at = 0
   const put = (value, count) => { for (let i = count - 1; i >= 0; i--, at++) if (value >> i & 1) data[at >> 3] |= 128 >> (at & 7) }
+  if (mark) put(0x71a, mark)
   put(4, 4); put(bytes.length, v < 10 ? 8 : 16)
   for (const b of bytes) put(b, 8)
   at = Math.min(at + 4, room * 8)

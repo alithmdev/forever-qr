@@ -20,6 +20,17 @@ test('all eight patterns get used', () => {
   assert.equal(used.size, 8)
 })
 test('other languages read back', () => { for (const t of ['مرحبا بالعالم', '日本語', '🎉 ok', 'Größe']) assert.equal(read(makeCode(t).grid), t) })
+test('special letters read back at every size', () => {
+  const seen = new Set()
+  for (let n = 1; n <= 1476; n += n < 200 ? 3 : 17) { const t = 'é'.repeat(n), c = makeCode(t, { least: 'L' }); seen.add(c.version); assert.equal(read(c.grid), t, `${n} letters`) }
+  assert.equal(seen.size, 40)
+  assert.equal(read(makeCode('é'.repeat(1476), { least: 'L' }).grid).length, 1476)
+  assert.throws(() => makeCode('é'.repeat(1477), { least: 'L' }), /too much/)
+})
+test('plain codes stay as small as they were', () => {
+  for (const [n, size] of [[14, 1], [15, 2], [26, 2], [27, 3]]) assert.equal(makeCode('x'.repeat(n)).version, size, `${n} letters`)
+  assert.equal(makeCode(HOLDS.link({ link: 'münchen.de/ä' })).version, 3)
+})
 test('the longest one fits, one more does not', () => {
   assert.equal(makeCode('x'.repeat(2953), { least: 'L' }).version, 40)
   assert.throws(() => makeCode('x'.repeat(2954), { least: 'L' }), /too much/)

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.2, January 2, 2027
+
+Names and texts with letters such as é, ñ or ü, and other languages and emoji, now say inside the code which alphabet they use. Without that, some scanner apps guess: ZBar showed "Café" as "Caf矇", also in the name of a Wi-Fi. It got 77 of 204 such codes wrong, now none. Codes for links were always right and stay the same.
+
+ZBar now reads 25 words in other languages and emoji on every change too.
 
 On a phone or tablet held sideways, or a page at 200 percent, the drawing stands
 beside the words. Before, it lay behind them and made them hard to read.
